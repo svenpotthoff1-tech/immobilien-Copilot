@@ -1,0 +1,2258 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Immobilien Copilot</title>
+    <link rel="icon" type="image/png" href="https://i.ibb.co/zTgHF78s/iconv2.png">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'scalable-mint': '#28EBCF',
+                        'scalable-dark': '#101112',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @media print {
+            .no-print { display: none !important; }
+            .print-only { display: block !important; }
+            body { background: white !important; color: black !important; }
+        }
+        .print-only { display: none; }
+        
+        /* Hover effects for input fields */
+        input[type="text"], input[type="number"], input[type="date"], select {
+            transition: all 0.3s ease;
+        }
+        
+        input[type="text"]:hover, input[type="number"]:hover, input[type="date"]:hover, select:hover {
+            transform: scale(1.02);
+            border-color: #28EBCF !important;
+            box-shadow: 0 0 15px rgba(40, 235, 207, 0.4);
+        }
+        
+        input[type="text"]:focus, input[type="number"]:focus, input[type="date"]:focus, select:focus {
+            transform: scale(1.02);
+            border-color: #28EBCF !important;
+            box-shadow: 0 0 20px rgba(40, 235, 207, 0.6);
+        }
+        
+        /* Disclaimer animations */
+        .disclaimer-enter {
+            animation: disclaimerSlideIn 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+        }
+        
+        .disclaimer-exit {
+            animation: disclaimerSlideOut 0.5s cubic-bezier(0.55, 0.06, 0.68, 0.19) forwards;
+        }
+        
+        @keyframes disclaimerSlideIn {
+            0% {
+                opacity: 0;
+                transform: translateY(100vh) scale(0.8);
+                filter: blur(10px);
+            }
+            50% {
+                opacity: 0.7;
+                transform: translateY(-20px) scale(1.05);
+                filter: blur(2px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+                filter: blur(0);
+            }
+        }
+        
+        @keyframes disclaimerSlideOut {
+            0% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+                filter: blur(0);
+            }
+            50% {
+                opacity: 0.5;
+                transform: translateY(-30px) scale(0.95);
+                filter: blur(3px);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-100vh) scale(0.7);
+                filter: blur(15px);
+            }
+        }
+        
+        /* Disclaimer button hover effect */
+        .disclaimer-button {
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .disclaimer-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(40, 235, 207, 0.3), transparent);
+            transition: left 0.5s;
+        }
+        
+        .disclaimer-button:hover::before {
+            left: 100%;
+        }
+        
+        .disclaimer-button:hover {
+            transform: translateY(-2px);
+            text-shadow: 0 0 10px rgba(40, 235, 207, 0.8);
+        }
+        
+        /* Epic Progress Bar Animations */
+        .progress-bar {
+            transition: all 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 0 20px rgba(40, 235, 207, 0.4);
+        }
+        
+        .progress-bar::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.6), transparent);
+            animation: progressShine 2s ease-in-out;
+        }
+        
+        .progress-bar.animating::before {
+            animation: progressShine 1.2s ease-in-out;
+        }
+        
+        .progress-bar.forward {
+            animation: progressPulseForward 0.8s ease-out;
+        }
+        
+        .progress-bar.backward {
+            animation: progressPulseBackward 0.8s ease-out;
+        }
+        
+        @keyframes progressShine {
+            0% {
+                left: -100%;
+            }
+            50% {
+                left: 0%;
+            }
+            100% {
+                left: 100%;
+            }
+        }
+        
+        @keyframes progressPulseForward {
+            0% {
+                transform: scaleX(1) scaleY(1);
+                box-shadow: 0 0 20px rgba(40, 235, 207, 0.4);
+            }
+            30% {
+                transform: scaleX(1.02) scaleY(1.5);
+                box-shadow: 0 0 30px rgba(40, 235, 207, 0.8);
+            }
+            60% {
+                transform: scaleX(1.01) scaleY(1.2);
+                box-shadow: 0 0 25px rgba(40, 235, 207, 0.6);
+            }
+            100% {
+                transform: scaleX(1) scaleY(1);
+                box-shadow: 0 0 20px rgba(40, 235, 207, 0.4);
+            }
+        }
+        
+        @keyframes progressPulseBackward {
+            0% {
+                transform: scaleX(1) scaleY(1);
+                box-shadow: 0 0 20px rgba(40, 235, 207, 0.4);
+            }
+            30% {
+                transform: scaleX(0.98) scaleY(1.3);
+                box-shadow: 0 0 15px rgba(255, 165, 0, 0.6);
+            }
+            60% {
+                transform: scaleX(0.99) scaleY(1.1);
+                box-shadow: 0 0 18px rgba(255, 165, 0, 0.4);
+            }
+            100% {
+                transform: scaleX(1) scaleY(1);
+                box-shadow: 0 0 20px rgba(40, 235, 207, 0.4);
+            }
+        }
+        
+        /* Progress container glow effect */
+        .progress-container {
+            position: relative;
+        }
+        
+        .progress-container::after {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg, rgba(40, 235, 207, 0.3), transparent, rgba(40, 235, 207, 0.3));
+            border-radius: 9999px;
+            z-index: -1;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .progress-container.glowing::after {
+            opacity: 1;
+        }
+        
+        /* Epic Positive Result Animation */
+        .positive-result {
+            position: relative;
+            overflow: hidden;
+            animation: positiveResultPulse 2s ease-in-out infinite;
+            background: linear-gradient(135deg, rgba(40, 235, 207, 0.2), rgba(0, 255, 127, 0.1), rgba(40, 235, 207, 0.2));
+            background-size: 200% 200%;
+            animation: positiveResultPulse 2s ease-in-out infinite, positiveGradientShift 3s ease-in-out infinite;
+            box-shadow: 0 0 30px rgba(40, 235, 207, 0.6), 0 0 60px rgba(40, 235, 207, 0.3);
+            border: 2px solid rgba(40, 235, 207, 0.8);
+            border-radius: 24px;
+        }
+        
+        .positive-result::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: conic-gradient(from 0deg, transparent, rgba(40, 235, 207, 0.4), transparent, rgba(0, 255, 127, 0.3), transparent);
+            animation: positiveRotate 4s linear infinite;
+            z-index: -1;
+            border-radius: 50%;
+            filter: blur(8px);
+        }
+        
+        .positive-result::after {
+            content: '🎉';
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 24px;
+            animation: celebrationBounce 1.5s ease-in-out infinite;
+            z-index: 10;
+        }
+        
+        .positive-result .text-6xl {
+            animation: positiveNumberGlow 2s ease-in-out infinite;
+            text-shadow: 0 0 20px rgba(40, 235, 207, 0.8), 0 0 40px rgba(40, 235, 207, 0.4), 0 0 60px rgba(40, 235, 207, 0.2);
+            filter: drop-shadow(0 0 10px rgba(40, 235, 207, 0.3));
+        }
+        
+        @keyframes positiveResultPulse {
+            0%, 100% {
+                transform: scale(1);
+                box-shadow: 0 0 30px rgba(40, 235, 207, 0.6), 0 0 60px rgba(40, 235, 207, 0.3);
+            }
+            50% {
+                transform: scale(1.02);
+                box-shadow: 0 0 40px rgba(40, 235, 207, 0.8), 0 0 80px rgba(40, 235, 207, 0.5);
+            }
+        }
+        
+        @keyframes positiveGradientShift {
+            0%, 100% {
+                background-position: 0% 50%;
+            }
+            50% {
+                background-position: 100% 50%;
+            }
+        }
+        
+        @keyframes positiveRotate {
+            0% {
+                transform: rotate(0deg);
+            }
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+        
+        @keyframes celebrationBounce {
+            0%, 100% {
+                transform: translateY(0) scale(1);
+            }
+            25% {
+                transform: translateY(-5px) scale(1.1);
+            }
+            50% {
+                transform: translateY(-10px) scale(1.2);
+            }
+            75% {
+                transform: translateY(-5px) scale(1.1);
+            }
+        }
+        
+        @keyframes positiveNumberGlow {
+            0%, 100% {
+                text-shadow: 0 0 20px rgba(40, 235, 207, 0.8), 0 0 40px rgba(40, 235, 207, 0.4), 0 0 60px rgba(40, 235, 207, 0.2);
+                color: #28EBCF;
+                filter: drop-shadow(0 0 10px rgba(40, 235, 207, 0.3));
+            }
+            50% {
+                text-shadow: 0 0 30px rgba(40, 235, 207, 1), 0 0 60px rgba(40, 235, 207, 0.6), 0 0 90px rgba(40, 235, 207, 0.3), 0 0 120px rgba(40, 235, 207, 0.1);
+                color: #00FF7F;
+                filter: drop-shadow(0 0 15px rgba(40, 235, 207, 0.5));
+            }
+        }
+        
+        /* Sparkle effect for positive results */
+        .positive-result .sparkle {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            background: radial-gradient(circle, rgba(40, 235, 207, 1) 0%, rgba(40, 235, 207, 0.6) 50%, transparent 100%);
+            border-radius: 50%;
+            animation: sparkleFloat 3s ease-in-out infinite;
+            filter: blur(0.5px);
+        }
+        
+        .positive-result .sparkle:nth-child(1) { top: 20%; left: 10%; animation-delay: 0s; }
+        .positive-result .sparkle:nth-child(2) { top: 30%; right: 15%; animation-delay: 0.5s; }
+        .positive-result .sparkle:nth-child(3) { bottom: 25%; left: 20%; animation-delay: 1s; }
+        .positive-result .sparkle:nth-child(4) { bottom: 35%; right: 25%; animation-delay: 1.5s; }
+        .positive-result .sparkle:nth-child(5) { top: 50%; left: 50%; animation-delay: 2s; }
+        
+        @keyframes sparkleFloat {
+            0%, 100% {
+                opacity: 0;
+                transform: translateY(0) scale(0);
+            }
+            50% {
+                opacity: 1;
+                transform: translateY(-20px) scale(1);
+            }
+        }
+        
+        /* Animated background overlay */
+        .animated-bg-overlay {
+            animation: backgroundPulse 8s ease-in-out infinite;
+        }
+        
+        @keyframes backgroundPulse {
+            0%, 100% {
+                background-color: rgba(16, 17, 18, 0.85);
+                backdrop-filter: blur(2px);
+            }
+            25% {
+                background-color: rgba(16, 17, 18, 0.80);
+                backdrop-filter: blur(1px);
+            }
+            50% {
+                background-color: rgba(16, 17, 18, 0.75);
+                backdrop-filter: blur(0.5px);
+            }
+            75% {
+                background-color: rgba(16, 17, 18, 0.80);
+                backdrop-filter: blur(1px);
+            }
+        }
+        
+        /* Epic Page Transition Animations */
+        .page {
+            transition: none;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        /* Forward Transitions - Slide from right */
+        .page-enter-forward {
+            animation: pageEnterForward 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+        }
+        
+        .page-exit-forward {
+            animation: pageExitForward 0.8s cubic-bezier(0.55, 0.06, 0.68, 0.19) forwards;
+        }
+        
+        @keyframes pageEnterForward {
+            0% {
+                opacity: 0;
+                transform: translateX(100%) scale(0.8) rotateY(45deg);
+                filter: blur(15px);
+            }
+            30% {
+                opacity: 0.3;
+                transform: translateX(30%) scale(0.9) rotateY(15deg);
+                filter: blur(8px);
+            }
+            70% {
+                opacity: 0.8;
+                transform: translateX(-5%) scale(1.02) rotateY(-2deg);
+                filter: blur(2px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateX(0) scale(1) rotateY(0deg);
+                filter: blur(0);
+            }
+        }
+        
+        @keyframes pageExitForward {
+            0% {
+                opacity: 1;
+                transform: translateX(0) scale(1) rotateY(0deg);
+                filter: blur(0);
+            }
+            30% {
+                opacity: 0.7;
+                transform: translateX(-20%) scale(0.95) rotateY(-15deg);
+                filter: blur(3px);
+            }
+            100% {
+                opacity: 0;
+                transform: translateX(-100%) scale(0.7) rotateY(-45deg);
+                filter: blur(20px);
+            }
+        }
+        
+        /* Backward Transitions - Slide from left */
+        .page-enter-backward {
+            animation: pageEnterBackward 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+        }
+        
+        .page-exit-backward {
+            animation: pageExitBackward 0.8s cubic-bezier(0.55, 0.06, 0.68, 0.19) forwards;
+        }
+        
+        @keyframes pageEnterBackward {
+            0% {
+                opacity: 0;
+                transform: translateX(-100%) scale(0.8) rotateY(-45deg);
+                filter: blur(15px);
+            }
+            30% {
+                opacity: 0.3;
+                transform: translateX(-30%) scale(0.9) rotateY(-15deg);
+                filter: blur(8px);
+            }
+            70% {
+                opacity: 0.8;
+                transform: translateX(5%) scale(1.02) rotateY(2deg);
+                filter: blur(2px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateX(0) scale(1) rotateY(0deg);
+                filter: blur(0);
+            }
+        }
+        
+        @keyframes pageExitBackward {
+            0% {
+                opacity: 1;
+                transform: translateX(0) scale(1) rotateY(0deg);
+                filter: blur(0);
+            }
+            30% {
+                opacity: 0.7;
+                transform: translateX(20%) scale(0.95) rotateY(15deg);
+                filter: blur(3px);
+            }
+            100% {
+                opacity: 0;
+                transform: translateX(100%) scale(0.7) rotateY(45deg);
+                filter: blur(20px);
+            }
+        }
+        
+        /* Page content glow effect during transitions */
+        .page-transitioning {
+            position: relative;
+        }
+        
+        .page-transitioning::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: -10px;
+            right: -10px;
+            bottom: -10px;
+            background: linear-gradient(45deg, 
+                rgba(40, 235, 207, 0.3), 
+                transparent, 
+                rgba(40, 235, 207, 0.2), 
+                transparent, 
+                rgba(40, 235, 207, 0.3)
+            );
+            background-size: 300% 300%;
+            border-radius: 20px;
+            z-index: -1;
+            opacity: 0;
+            animation: transitionGlow 0.8s ease-in-out;
+            filter: blur(5px);
+        }
+        
+        @keyframes transitionGlow {
+            0%, 100% {
+                opacity: 0;
+                background-position: 0% 50%;
+            }
+            50% {
+                opacity: 1;
+                background-position: 100% 50%;
+            }
+        }
+        
+        /* Navigation button epic effects during transitions */
+        .nav-button-active {
+            position: relative;
+            overflow: hidden;
+            transform: scale(1.05);
+            box-shadow: 0 0 30px rgba(40, 235, 207, 0.6);
+        }
+        
+        .nav-button-active::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+            animation: navButtonShine 0.8s ease-out;
+        }
+        
+        @keyframes navButtonShine {
+            0% {
+                left: -100%;
+            }
+            100% {
+                left: 100%;
+            }
+        }
+        
+        /* Container shake effect for dramatic emphasis */
+        .container-shake {
+            animation: containerShake 0.6s ease-in-out;
+        }
+        
+        @keyframes containerShake {
+            0%, 100% {
+                transform: translateX(0);
+            }
+            10% {
+                transform: translateX(-2px) rotate(-0.5deg);
+            }
+            20% {
+                transform: translateX(2px) rotate(0.5deg);
+            }
+            30% {
+                transform: translateX(-2px) rotate(-0.5deg);
+            }
+            40% {
+                transform: translateX(2px) rotate(0.5deg);
+            }
+            50% {
+                transform: translateX(-1px) rotate(-0.2deg);
+            }
+            60% {
+                transform: translateX(1px) rotate(0.2deg);
+            }
+            70% {
+                transform: translateX(-1px) rotate(-0.2deg);
+            }
+            80% {
+                transform: translateX(1px) rotate(0.2deg);
+            }
+            90% {
+                transform: translateX(0) rotate(0deg);
+            }
+        }
+        
+        /* Floating particles - Massive System */
+        .particle {
+            position: fixed;
+            pointer-events: none;
+            z-index: 1;
+            border-radius: 50%;
+            opacity: 0.6;
+            filter: blur(0.5px);
+            transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            will-change: transform, opacity, filter;
+        }
+        
+        .particle.repelling {
+            transition: all 0.05s ease-out !important;
+            opacity: 1 !important;
+            filter: blur(0px) drop-shadow(0 0 15px currentColor) !important;
+        }
+        
+        /* Small particles */
+        .particle-tiny {
+            width: 2px;
+            height: 2px;
+            background: radial-gradient(circle, rgba(40, 235, 207, 0.9) 0%, rgba(40, 235, 207, 0.4) 50%, transparent 100%);
+        }
+        
+        .particle-small {
+            width: 4px;
+            height: 4px;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.7) 0%, rgba(255, 255, 255, 0.3) 50%, transparent 100%);
+        }
+        
+        .particle-medium {
+            width: 6px;
+            height: 6px;
+            background: radial-gradient(circle, rgba(0, 255, 127, 0.8) 0%, rgba(0, 255, 127, 0.3) 50%, transparent 100%);
+        }
+        
+        .particle-large {
+            width: 8px;
+            height: 8px;
+            background: radial-gradient(circle, rgba(40, 235, 207, 0.6) 0%, rgba(40, 235, 207, 0.2) 50%, transparent 100%);
+        }
+        
+        .particle-huge {
+            width: 12px;
+            height: 12px;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0.1) 50%, transparent 100%);
+        }
+        
+        /* Animations from LEFT to RIGHT */
+        @keyframes floatLeftToRight1 {
+            0% {
+                transform: translateX(-20px) translateY(var(--start-y)) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.7;
+            }
+            90% {
+                opacity: 0.7;
+            }
+            100% {
+                transform: translateX(calc(100vw + 20px)) translateY(var(--end-y)) rotate(360deg);
+                opacity: 0;
+            }
+        }
+        
+        @keyframes floatLeftToRight2 {
+            0% {
+                transform: translateX(-20px) translateY(var(--start-y)) rotate(0deg);
+                opacity: 0;
+            }
+            15% {
+                opacity: 0.6;
+            }
+            85% {
+                opacity: 0.6;
+            }
+            100% {
+                transform: translateX(calc(100vw + 20px)) translateY(var(--end-y)) rotate(-270deg);
+                opacity: 0;
+            }
+        }
+        
+        /* Animations from RIGHT to LEFT */
+        @keyframes floatRightToLeft1 {
+            0% {
+                transform: translateX(calc(100vw + 20px)) translateY(var(--start-y)) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.7;
+            }
+            90% {
+                opacity: 0.7;
+            }
+            100% {
+                transform: translateX(-20px) translateY(var(--end-y)) rotate(-360deg);
+                opacity: 0;
+            }
+        }
+        
+        @keyframes floatRightToLeft2 {
+            0% {
+                transform: translateX(calc(100vw + 20px)) translateY(var(--start-y)) rotate(0deg);
+                opacity: 0;
+            }
+            12% {
+                opacity: 0.8;
+            }
+            88% {
+                opacity: 0.8;
+            }
+            100% {
+                transform: translateX(-20px) translateY(var(--end-y)) rotate(180deg);
+                opacity: 0;
+            }
+        }
+        
+        /* Animations from TOP to BOTTOM */
+        @keyframes floatTopToBottom1 {
+            0% {
+                transform: translateX(var(--start-x)) translateY(-20px) rotate(0deg);
+                opacity: 0;
+            }
+            8% {
+                opacity: 0.6;
+            }
+            92% {
+                opacity: 0.6;
+            }
+            100% {
+                transform: translateX(var(--end-x)) translateY(calc(100vh + 20px)) rotate(270deg);
+                opacity: 0;
+            }
+        }
+        
+        @keyframes floatTopToBottom2 {
+            0% {
+                transform: translateX(var(--start-x)) translateY(-20px) rotate(0deg);
+                opacity: 0;
+            }
+            20% {
+                opacity: 0.8;
+            }
+            80% {
+                opacity: 0.8;
+            }
+            100% {
+                transform: translateX(var(--end-x)) translateY(calc(100vh + 20px)) rotate(450deg);
+                opacity: 0;
+            }
+        }
+        
+        /* Animations from BOTTOM to TOP */
+        @keyframes floatBottomToTop1 {
+            0% {
+                transform: translateX(var(--start-x)) translateY(calc(100vh + 20px)) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.7;
+            }
+            90% {
+                opacity: 0.7;
+            }
+            100% {
+                transform: translateX(var(--end-x)) translateY(-20px) rotate(-360deg);
+                opacity: 0;
+            }
+        }
+        
+        @keyframes floatBottomToTop2 {
+            0% {
+                transform: translateX(var(--start-x)) translateY(calc(100vh + 20px)) rotate(0deg);
+                opacity: 0;
+            }
+            15% {
+                opacity: 0.5;
+            }
+            85% {
+                opacity: 0.5;
+            }
+            100% {
+                transform: translateX(var(--end-x)) translateY(-20px) rotate(180deg);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body class="bg-scalable-dark text-white min-h-screen font-sans relative" style="background-image: url('https://i.ibb.co/ksCqkzsJ/maxresdefault-1-cleanup-1.jpg'); background-size: cover; background-position: center; background-attachment: fixed; background-repeat: no-repeat;">
+    <!-- Animated background overlay -->
+    <div class="fixed inset-0 bg-scalable-dark bg-opacity-85 backdrop-blur-sm animated-bg-overlay" style="z-index: -1;"></div>
+    
+    <!-- Elegant Floating Particle System - Reduced Count -->
+    
+    <!-- LEFT TO RIGHT Particles -->
+    <div class="particle particle-tiny" style="--start-y: 20vh; --end-y: 80vh; animation: floatLeftToRight1 15s linear infinite; animation-delay: 0s;"></div>
+    <div class="particle particle-medium" style="--start-y: 50vh; --end-y: 50vh; animation: floatLeftToRight2 20s linear infinite; animation-delay: 5s;"></div>
+    <div class="particle particle-large" style="--start-y: 75vh; --end-y: 25vh; animation: floatLeftToRight1 25s linear infinite; animation-delay: 10s;"></div>
+    
+    <!-- RIGHT TO LEFT Particles -->
+    <div class="particle particle-small" style="--start-y: 30vh; --end-y: 70vh; animation: floatRightToLeft1 18s linear infinite; animation-delay: 3s;"></div>
+    <div class="particle particle-huge" style="--start-y: 60vh; --end-y: 40vh; animation: floatRightToLeft2 22s linear infinite; animation-delay: 8s;"></div>
+    <div class="particle particle-tiny" style="--start-y: 85vh; --end-y: 15vh; animation: floatRightToLeft1 16s linear infinite; animation-delay: 13s;"></div>
+    
+    <!-- TOP TO BOTTOM Particles -->
+    <div class="particle particle-medium" style="--start-x: 25vw; --end-x: 75vw; animation: floatTopToBottom1 20s linear infinite; animation-delay: 2s;"></div>
+    <div class="particle particle-small" style="--start-x: 60vw; --end-x: 40vw; animation: floatTopToBottom2 24s linear infinite; animation-delay: 7s;"></div>
+    <div class="particle particle-large" style="--start-x: 80vw; --end-x: 20vw; animation: floatTopToBottom1 28s linear infinite; animation-delay: 12s;"></div>
+    
+    <!-- BOTTOM TO TOP Particles -->
+    <div class="particle particle-tiny" style="--start-x: 15vw; --end-x: 85vw; animation: floatBottomToTop1 19s linear infinite; animation-delay: 4s;"></div>
+    <div class="particle particle-huge" style="--start-x: 45vw; --end-x: 55vw; animation: floatBottomToTop2 26s linear infinite; animation-delay: 9s;"></div>
+    <div class="particle particle-medium" style="--start-x: 70vw; --end-x: 30vw; animation: floatBottomToTop1 23s linear infinite; animation-delay: 14s;"></div>
+    <div class="container mx-auto px-4 py-8 max-w-4xl">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <img src="https://i.ibb.co/ZRrf5pSC/Immobilien-Copilot-V2.png" alt="Immobilien-Copilot Logo" class="mx-auto mb-4 h-20 w-auto cursor-pointer transition-all duration-300 hover:scale-105 hover:drop-shadow-[0_0_15px_rgba(40,235,207,0.6)] rounded-lg" onclick="goToPage1()">
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="mb-8">
+            <div class="flex justify-between items-center mb-2">
+                <span class="text-sm text-gray-400">Fortschritt</span>
+                <span class="text-sm text-scalable-mint" id="progress-text">Seite 1 von 11</span>
+            </div>
+            <div class="progress-container w-full bg-gray-700 rounded-full h-2">
+                <div class="progress-bar bg-scalable-mint h-2 rounded-full" id="progress-bar" style="width: 9%"></div>
+            </div>
+        </div>
+
+        <!-- Page 1: Wohnungsdetails -->
+        <div id="page-1" class="page">
+            <div class="bg-gray-800 rounded-lg p-6 mb-6">
+                <h2 class="text-2xl font-bold text-scalable-mint mb-6">🧭 Wohnungsdetails</h2>
+                
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Adresse</label>
+                        <input type="text" id="address" class="w-full p-3 bg-scalable-dark border border-gray-600 rounded-lg text-white focus:border-scalable-mint focus:outline-none">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Wohnfläche (m²)</label>
+                        <input type="number" id="living-space" class="w-full p-3 bg-scalable-dark border border-gray-600 rounded-lg text-white focus:border-scalable-mint focus:outline-none">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Kaufdatum</label>
+                        <input type="date" id="purchase-date" class="w-full p-3 bg-scalable-dark border border-gray-600 rounded-lg text-white focus:border-scalable-mint focus:outline-none">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Page 2: Erste Wirtschaftlichkeit -->
+        <div id="page-2" class="page hidden">
+            <div class="bg-gray-800 rounded-lg p-6 mb-6">
+                <h2 class="text-2xl font-bold text-scalable-mint mb-6">📄 Erste Wirtschaftlichkeit</h2>
+                
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Kaufpreis (€)</label>
+                        <input type="number" id="purchase-price" class="w-full p-3 bg-scalable-dark border border-gray-600 rounded-lg text-white focus:border-scalable-mint focus:outline-none" oninput="calculateGrossRentYield()">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Kaltmiete (€/Monat)</label>
+                        <input type="number" id="cold-rent" class="w-full p-3 bg-scalable-dark border border-gray-600 rounded-lg text-white focus:border-scalable-mint focus:outline-none" oninput="calculateGrossRentYield()">
+                    </div>
+                    
+                    <div class="bg-gray-700 p-4 rounded-lg">
+                        <h3 class="font-semibold mb-2">Bruttomietrendite</h3>
+                        <div class="flex items-center space-x-4">
+                            <span class="text-2xl font-bold" id="gross-yield">0.00%</span>
+                            <div id="yield-indicator" class="px-3 py-1 rounded-full text-sm font-medium">
+                                Berechnung läuft...
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Page 3: Kaufnebenkosten -->
+        <div id="page-3" class="page hidden">
+            <div class="bg-gray-800 rounded-lg p-6 mb-6">
+                <h2 class="text-2xl font-bold text-scalable-mint mb-6">🧾 Kaufnebenkosten</h2>
+                
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Bundesland</label>
+                        <div class="relative mb-2">
+                            <input type="text" id="state-search" placeholder="🔍 Bundesland suchen..." class="w-full p-3 bg-scalable-dark border border-gray-600 rounded-lg text-white focus:border-scalable-mint focus:outline-none" oninput="searchFederalState()" autocomplete="off">
+                            <div id="search-results" class="absolute top-full left-0 right-0 bg-scalable-dark border border-gray-600 rounded-lg mt-1 max-h-48 overflow-y-auto z-10 hidden">
+                                <!-- Search results will be populated here -->
+                            </div>
+                        </div>
+                        <select id="federal-state" class="w-full p-3 bg-scalable-dark border border-gray-600 rounded-lg text-white focus:border-scalable-mint focus:outline-none" onchange="updatePropertyTax()">
+                            <option value="">Bundesland wählen</option>
+                            <option value="3.5">Baden-Württemberg (3,5%)</option>
+                            <option value="3.5">Bayern (3,5%)</option>
+                            <option value="6.0">Berlin (6,0%)</option>
+                            <option value="6.5">Brandenburg (6,5%)</option>
+                            <option value="5.0">Bremen (5,0%)</option>
+                            <option value="4.5">Hamburg (4,5%)</option>
+                            <option value="6.0">Hessen (6,0%)</option>
+                            <option value="6.0">Mecklenburg-Vorpommern (6,0%)</option>
+                            <option value="5.0">Niedersachsen (5,0%)</option>
+                            <option value="6.5">Nordrhein-Westfalen (6,5%)</option>
+                            <option value="5.0">Rheinland-Pfalz (5,0%)</option>
+                            <option value="6.5">Saarland (6,5%)</option>
+                            <option value="3.5">Sachsen (3,5%)</option>
+                            <option value="5.0">Sachsen-Anhalt (5,0%)</option>
+                            <option value="6.5">Schleswig-Holstein (6,5%)</option>
+                            <option value="6.5">Thüringen (6,5%)</option>
+                        </select>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Grunderwerbsteuer (%)</label>
+                            <input type="number" id="property-tax" step="0.1" class="w-full p-3 bg-scalable-dark border border-gray-600 rounded-lg text-white focus:border-scalable-mint focus:outline-none" oninput="calculatePurchaseCosts()">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Makler (%)</label>
+                            <input type="number" id="broker-fee" step="0.1" value="3.57" class="w-full p-3 bg-scalable-dark border border-gray-600 rounded-lg text-white focus:border-scalable-mint focus:outline-none" oninput="calculatePurchaseCosts()">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Notar (%)</label>
+                            <input type="number" id="notary-fee" step="0.1" value="1.5" class="w-full p-3 bg-scalable-dark border border-gray-600 rounded-lg text-white focus:border-scalable-mint focus:outline-none" oninput="calculatePurchaseCosts()">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Grundbuch (%)</label>
+                            <input type="number" id="land-registry" step="0.1" value="0.5" class="w-full p-3 bg-scalable-dark border border-gray-600 rounded-lg text-white focus:border-scalable-mint focus:outline-none" oninput="calculatePurchaseCosts()">
+                        </div>
+                        
+                        <div class="col-span-2">
+                            <label class="block text-sm font-medium mb-2">Sonstige (%)</label>
+                            <input type="number" id="other-costs" step="0.1" value="0" class="w-full p-3 bg-scalable-dark border border-gray-600 rounded-lg text-white focus:border-scalable-mint focus:outline-none" oninput="calculatePurchaseCosts()">
+                        </div>
+                    </div>
+                    
+                    <div class="bg-scalable-mint bg-opacity-20 p-4 rounded-lg">
+                        <h3 class="font-semibold mb-2">💶 Gesamtsumme der Nebenkosten</h3>
+                        <span class="text-2xl font-bold text-scalable-mint" id="total-purchase-costs">0 €</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Page 4: Nicht umlagefähige Kosten -->
+        <div id="page-4" class="page hidden">
+            <div class="bg-gray-800 rounded-lg p-6 mb-6">
+                <h2 class="text-2xl font-bold text-scalable-mint mb-6">🧱 Nicht umlagefähige Kosten</h2>
+                
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Hausverwaltung (€/Monat)</label>
+                        <input type="number" id="property-management" class="w-full p-3 bg-scalable-dark border border-gray-600 rounded-lg text-white focus:border-scalable-mint focus:outline-none" oninput="calculateNonTransferableCosts()">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Versicherungen (€/Monat)</label>
+                        <input type="number" id="insurance" class="w-full p-3 bg-scalable-dark border border-gray-600 rounded-lg text-white focus:border-scalable-mint focus:outline-none" oninput="calculateNonTransferableCosts()">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Rücklagen/m² (€/Monat)</label>
+                        <input type="number" id="reserves-per-sqm" step="0.1" class="w-full p-3 bg-scalable-dark border border-gray-600 rounded-lg text-white focus:border-scalable-mint focus:outline-none" oninput="calculateNonTransferableCosts()">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Sonstige (€/Monat)</label>
+                        <input type="number" id="other-monthly" class="w-full p-3 bg-scalable-dark border border-gray-600 rounded-lg text-white focus:border-scalable-mint focus:outline-none" oninput="calculateNonTransferableCosts()">
+                    </div>
+                    
+                    <div class="bg-scalable-mint bg-opacity-20 p-4 rounded-lg">
+                        <h3 class="font-semibold mb-2">🧾 Monatliche nicht umlagefähige Kosten</h3>
+                        <span class="text-2xl font-bold text-scalable-mint" id="total-non-transferable">0 €</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Page 5: Sofortige Zusatzkosten -->
+        <div id="page-5" class="page hidden">
+            <div class="bg-gray-800 rounded-lg p-6 mb-6">
+                <h2 class="text-2xl font-bold text-scalable-mint mb-6">🧯 Sofortige Zusatzkosten</h2>
+                
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Sofortmaßnahmen (€)</label>
+                        <input type="number" id="immediate-measures" class="w-full p-3 bg-scalable-dark border border-gray-600 rounded-lg text-white focus:border-scalable-mint focus:outline-none" oninput="calculateTotalCapitalNeed()">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Sonderumlagen (€)</label>
+                        <input type="number" id="special-assessments" class="w-full p-3 bg-scalable-dark border border-gray-600 rounded-lg text-white focus:border-scalable-mint focus:outline-none" oninput="calculateTotalCapitalNeed()">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Maßnahmen bei Mieterwechsel (€)</label>
+                        <input type="number" id="tenant-change-costs" class="w-full p-3 bg-scalable-dark border border-gray-600 rounded-lg text-white focus:border-scalable-mint focus:outline-none" oninput="calculateTotalCapitalNeed()">
+                    </div>
+                    
+                    <div class="bg-scalable-mint bg-opacity-20 p-4 rounded-lg">
+                        <h3 class="font-semibold mb-2">📊 Gesamtkapitalbedarf</h3>
+                        <span class="text-2xl font-bold text-scalable-mint" id="total-capital-need">0 €</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Page 6: Finanzierung -->
+        <div id="page-6" class="page hidden">
+            <div class="bg-gray-800 rounded-lg p-6 mb-6">
+                <h2 class="text-2xl font-bold text-scalable-mint mb-6">💶 Finanzierung</h2>
+                
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Darlehenshöhe (% vom Kaufpreis)</label>
+                        <input type="number" id="loan-percentage" value="100" min="0" max="100" class="w-full p-3 bg-scalable-dark border border-gray-600 rounded-lg text-white focus:border-scalable-mint focus:outline-none" oninput="calculateFinancing()">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Zinsen (%)</label>
+                        <input type="number" id="interest-rate" step="0.01" class="w-full p-3 bg-scalable-dark border border-gray-600 rounded-lg text-white focus:border-scalable-mint focus:outline-none" oninput="calculateFinancing()">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Tilgung (%)</label>
+                        <input type="number" id="repayment-rate" step="0.01" class="w-full p-3 bg-scalable-dark border border-gray-600 rounded-lg text-white focus:border-scalable-mint focus:outline-none" oninput="calculateFinancing()">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Steuersatz (%)</label>
+                        <input type="number" id="tax-rate" value="14" step="0.01" class="w-full p-3 bg-scalable-dark border border-gray-600 rounded-lg text-white focus:border-scalable-mint focus:outline-none">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Page 7: Bankrate & Eigenkapital -->
+        <div id="page-7" class="page hidden">
+            <div class="bg-gray-800 rounded-lg p-6 mb-6">
+                <h2 class="text-2xl font-bold text-scalable-mint mb-6">🧮 Bankrate & Eigenkapital</h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="bg-blue-600 bg-opacity-20 p-4 rounded-lg">
+                        <h3 class="font-semibold mb-2">Monatliche Rate</h3>
+                        <span class="text-xl font-bold text-blue-400" id="monthly-rate">0 €</span>
+                    </div>
+                    
+                    <div class="bg-green-600 bg-opacity-20 p-4 rounded-lg">
+                        <h3 class="font-semibold mb-2">Schuldenfrei in</h3>
+                        <span class="text-xl font-bold text-green-400" id="debt-free-years">0 Jahren</span>
+                    </div>
+                    
+                    <div class="bg-yellow-600 bg-opacity-20 p-4 rounded-lg">
+                        <h3 class="font-semibold mb-2">Eigenkapitalbedarf</h3>
+                        <span class="text-xl font-bold text-yellow-400" id="equity-need">0 €</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Page 8: AfA Abschreibung -->
+        <div id="page-8" class="page hidden">
+            <div class="bg-gray-800 rounded-lg p-6 mb-6">
+                <h2 class="text-2xl font-bold text-scalable-mint mb-6">🧮 AfA Abschreibung</h2>
+                
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Gebäudetyp</label>
+                        <select id="building-type" class="w-full p-3 bg-scalable-dark border border-gray-600 rounded-lg text-white focus:border-scalable-mint focus:outline-none" onchange="calculateAfA()">
+                            <option value="2.5">Altbauten (40 Jahre = 2,5%)</option>
+                            <option value="2.0">Neubauten (50 Jahre = 2,0%)</option>
+                            <option value="3.0">Gebäude ab 2023 (33 Jahre = 3,0%)</option>
+                        </select>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Gebäudeanteil (abschreibbar) (%)</label>
+                        <input type="number" id="building-share" value="80" class="w-full p-3 bg-scalable-dark border border-gray-600 rounded-lg text-white focus:border-scalable-mint focus:outline-none" oninput="calculateAfA()">
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="bg-gray-700 p-4 rounded-lg">
+                            <h3 class="font-semibold mb-2">Grundstücksanteil</h3>
+                            <span class="text-xl font-bold" id="land-share">20%</span>
+                        </div>
+                        
+                        <div class="bg-gray-700 p-4 rounded-lg">
+                            <h3 class="font-semibold mb-2">AfA Satz pro Jahr</h3>
+                            <span class="text-xl font-bold text-scalable-mint" id="afa-yearly">0 €</span>
+                        </div>
+                        
+                        <div class="bg-scalable-mint bg-opacity-20 p-4 rounded-lg md:col-span-2">
+                            <h3 class="font-semibold mb-2">AfA Satz pro Monat</h3>
+                            <span class="text-2xl font-bold text-scalable-mint" id="afa-monthly">0 €</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Page 9: Überschuss vor Steuern -->
+        <div id="page-9" class="page hidden">
+            <div class="bg-gray-800 rounded-lg p-6 mb-6">
+                <h2 class="text-2xl font-bold text-scalable-mint mb-6">💵 Überschuss vor Steuern</h2>
+                
+                <div class="space-y-4">
+                    <div class="bg-green-600 bg-opacity-20 p-4 rounded-lg flex justify-between items-center">
+                        <span>Kaltmiete (Pro Monat)</span>
+                        <span class="font-bold text-green-400" id="display-cold-rent">+ 0 €</span>
+                    </div>
+                    
+                    <div class="bg-red-600 bg-opacity-20 p-4 rounded-lg flex justify-between items-center">
+                        <span>Bankrate (Pro Monat)</span>
+                        <span class="font-bold text-red-400" id="display-bank-rate">- 0 €</span>
+                    </div>
+                    
+                    <div class="bg-red-600 bg-opacity-20 p-4 rounded-lg flex justify-between items-center">
+                        <span>Rücklagen (Pro Monat)</span>
+                        <span class="font-bold text-red-400" id="display-reserves">- 0 €</span>
+                    </div>
+                    
+                    <div class="bg-red-600 bg-opacity-20 p-4 rounded-lg flex justify-between items-center">
+                        <span>Nicht umlagefähige Kosten</span>
+                        <span class="font-bold text-red-400" id="display-non-transferable">- 0 €</span>
+                    </div>
+                    
+                    <div class="bg-green-600 bg-opacity-20 p-4 rounded-lg flex justify-between items-center">
+                        <span>AfA Abschreibung</span>
+                        <span class="font-bold text-green-400" id="display-afa-amount">+ 0 €</span>
+                    </div>
+                    
+                    <div class="bg-scalable-mint bg-opacity-30 p-6 rounded-lg">
+                        <h3 class="font-semibold mb-2 text-lg">➕ Monatsüberschuss vor Steuern</h3>
+                        <span class="text-3xl font-bold text-scalable-mint" id="surplus-before-tax">0 €</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Page 10: Überschuss nach Steuern -->
+        <div id="page-10" class="page hidden">
+            <div class="bg-gray-800 rounded-lg p-6 mb-6">
+                <h2 class="text-2xl font-bold text-scalable-mint mb-6">🧾 Überschuss nach Steuern</h2>
+                
+                <div class="text-center">
+                    <div class="mb-6" id="surplus-container">
+                        <h3 class="text-lg font-semibold mb-4">Monatsüberschuss nach Steuern</h3>
+                        <div class="text-6xl font-bold mb-4" id="surplus-after-tax">0 €</div>
+                        <div id="surplus-indicator" class="inline-block px-6 py-3 rounded-full text-lg font-bold">
+                            Berechnung läuft...
+                        </div>
+                        <!-- Sparkle elements for positive results -->
+                        <div class="sparkle"></div>
+                        <div class="sparkle"></div>
+                        <div class="sparkle"></div>
+                        <div class="sparkle"></div>
+                        <div class="sparkle"></div>
+                    </div>
+                    
+                    <div class="bg-gray-700 p-4 rounded-lg">
+                        <p class="text-sm text-gray-300">
+                            Ein positiver Cashflow ist das Ziel. Hier wird alles greifbar.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Page 11: Zusammenfassung -->
+        <div id="page-11" class="page hidden">
+            <div class="bg-gray-800 rounded-lg p-6 mb-6">
+                <h2 class="text-2xl font-bold text-scalable-mint mb-6">📜 Zusammenfassung</h2>
+                
+                <!-- Abbezahlt-Anzeige -->
+                <div class="text-center mb-8 bg-scalable-mint bg-opacity-20 p-6 rounded-lg">
+                    <h3 class="text-lg font-semibold mb-2 text-scalable-mint">🎯 Immobilie vollständig abbezahlt</h3>
+                    <div class="text-4xl font-bold text-scalable-mint mb-2" id="payoff-date">-</div>
+                    <div class="text-lg text-gray-300" id="payoff-years">Nach - Jahren</div>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                    <div class="space-y-4">
+                        <div class="bg-gray-700 p-4 rounded-lg">
+                            <h3 class="font-semibold text-scalable-mint mb-2">🏠 Immobilien-Details</h3>
+                            <p id="summary-address">Adresse: -</p>
+                            <p id="summary-space">Wohnfläche: - m²</p>
+                            <p id="summary-date">Kaufdatum: -</p>
+                        </div>
+                        
+                        <div class="bg-gray-700 p-4 rounded-lg">
+                            <h3 class="font-semibold text-scalable-mint mb-2">💰 Finanzierung</h3>
+                            <p id="summary-price">Kaufpreis: - €</p>
+                            <p id="summary-loan">Darlehen: - €</p>
+                            <p id="summary-rate">Monatliche Rate: - €</p>
+                        </div>
+                        
+                        <div class="bg-gray-700 p-4 rounded-lg">
+                            <h3 class="font-semibold text-scalable-mint mb-2">📊 Nebenkosten</h3>
+                            <p id="summary-purchase-costs">Kaufnebenkosten: - €</p>
+                            <p id="summary-additional-costs">Zusatzkosten: - €</p>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        <div class="bg-gray-700 p-4 rounded-lg">
+                            <h3 class="font-semibold text-scalable-mint mb-2">💵 Cashflow & Rendite</h3>
+                            <p id="summary-gross-yield">Bruttomietrendite: -%</p>
+                            <p id="summary-surplus-before">Überschuss vor Steuern: - €</p>
+                            <p id="summary-surplus-after">Überschuss nach Steuern: - €</p>
+                        </div>
+                        
+                        <div class="bg-gray-700 p-4 rounded-lg">
+                            <h3 class="font-semibold text-scalable-mint mb-2">🧮 AfA & Bewertung</h3>
+                            <p id="summary-afa">AfA monatlich: - €</p>
+                            <div id="summary-rating" class="mt-2">Bewertung: -</div>
+                        </div>
+                        
+                        <div class="bg-gray-700 p-4 rounded-lg">
+                            <h3 class="font-semibold text-scalable-mint mb-2">📅 Erstellt am</h3>
+                            <p id="current-date"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Berechnungsgrundlagen -->
+                <div class="bg-gray-800 rounded-lg p-6 mb-6">
+                    <h3 class="text-xl font-bold text-scalable-mint mb-4">🧮 Berechnungsgrundlagen</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                        <div class="space-y-2">
+                            <p><strong>Bruttomietrendite:</strong> (Kaltmiete × 12) ÷ Kaufpreis × 100</p>
+                            <p><strong>Kaufnebenkosten:</strong> Grunderwerbsteuer + Makler + Notar + Grundbuch + Sonstige</p>
+                            <p><strong>Monatliche Rate:</strong> (Darlehen × (Zinssatz + Tilgung)) ÷ 100 ÷ 12</p>
+                        </div>
+                        <div class="space-y-2">
+                            <p><strong>AfA monatlich:</strong> (Kaufpreis × Gebäudeanteil × AfA-Satz) ÷ 100 ÷ 12</p>
+                            <p><strong>Überschuss vor Steuern:</strong> Kaltmiete - Bankrate - Rücklagen - Nicht umlagefähige Kosten + AfA Abschreibung</p>
+                            <p><strong>Überschuss nach Steuern:</strong> Überschuss vor Steuern - (Überschuss × Steuersatz ÷ 100)</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tilgungsplan -->
+                <div class="bg-gray-800 rounded-lg p-6 mb-6">
+                    <h3 class="text-xl font-bold text-scalable-mint mb-4">📈 Tilgungsplan</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm">
+                            <thead>
+                                <tr class="border-b border-gray-600">
+                                    <th class="text-left py-2 px-3">Jahr</th>
+                                    <th class="text-right py-2 px-3">Restschuld</th>
+                                    <th class="text-right py-2 px-3">Tilgung</th>
+                                    <th class="text-right py-2 px-3">Zinsen</th>
+                                    <th class="text-right py-2 px-3">Annuität</th>
+                                </tr>
+                            </thead>
+                            <tbody id="amortization-table">
+                                <!-- Wird durch JavaScript gefüllt -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="text-xs text-gray-400 mt-2">* Vereinfachte Darstellung ohne Sondertilgungen</p>
+                </div>
+                
+                <div class="mt-6 text-center no-print">
+                    <div class="flex justify-center gap-4 mb-3">
+                        <button onclick="window.print()" class="bg-scalable-mint text-scalable-dark px-8 py-3 rounded-lg font-bold text-lg hover:bg-opacity-80 transition-all">
+                            🖨️ Zusammenfassung drucken
+                        </button>
+                        <button onclick="resetTool()" class="bg-red-600 text-white px-8 py-3 rounded-lg font-bold text-lg hover:bg-red-700 transition-all">
+                            🔄 Tool zurücksetzen
+                        </button>
+                    </div>
+                    <div class="flex justify-center">
+                        <button onclick="printAllPages()" class="bg-gray-600 text-white px-6 py-2 rounded-lg font-medium text-sm hover:bg-gray-500 transition-all">
+                            📄 Kompletten Bericht drucken (Seite 1-11)
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Disclaimer Page -->
+        <div id="disclaimer-page" class="page hidden">
+            <div class="bg-gray-800 rounded-lg p-6 mb-6">
+                <h2 class="text-2xl font-bold text-scalable-mint mb-6">⚖️ Haftungsausschluss</h2>
+                
+                <div class="space-y-6 text-gray-300 leading-relaxed">
+                    <div>
+                        <h3 class="text-lg font-bold text-scalable-mint mb-3">1. Allgemeine Hinweise</h3>
+                        <p>„Immobilien Copilot" ist ein digitales Kalkulationstool, das Nutzer:innen bei der ersten Einschätzung von Immobilieninvestitionen unterstützt. Es dient ausschließlich zu Informations- und Orientierungszwecken und ersetzt keine individuelle Finanz-, Steuer- oder Rechtsberatung.</p>
+                    </div>
+                    
+                    <div>
+                        <h3 class="text-lg font-bold text-scalable-mint mb-3">2. Keine Garantie für Richtigkeit und Vollständigkeit</h3>
+                        <p>Die bereitgestellten Berechnungen, Daten und Prognosen basieren auf den vom Nutzer eingegebenen Informationen sowie allgemein zugänglichen Annahmen und Erfahrungswerten. Trotz größter Sorgfalt kann keine Gewähr für die Aktualität, Richtigkeit, Vollständigkeit oder Verwendbarkeit der berechneten Ergebnisse übernommen werden.</p>
+                    </div>
+                    
+                    <div>
+                        <h3 class="text-lg font-bold text-scalable-mint mb-3">3. Eigenverantwortliche Nutzung</h3>
+                        <p>Alle Entscheidungen, die auf Grundlage der durch „Immobilien Copilot" gelieferten Informationen getroffen werden, liegen in der alleinigen Verantwortung der Nutzer:innen. Der Betreiber übernimmt keine Haftung für Schäden oder Verluste, die direkt oder indirekt aus der Nutzung des Tools entstehen.</p>
+                    </div>
+                    
+                    <div>
+                        <h3 class="text-lg font-bold text-scalable-mint mb-3">4. Keine Rechts- oder Steuerberatung</h3>
+                        <p>„Immobilien Copilot" stellt ausdrücklich keine Rechts-, Steuer- oder Anlageberatung dar. Nutzer:innen sollten sich bei konkretem Beratungsbedarf an entsprechend qualifizierte Expert:innen wenden.</p>
+                    </div>
+                    
+                    <div>
+                        <h3 class="text-lg font-bold text-scalable-mint mb-3">5. Haftungsausschluss</h3>
+                        <p>Jegliche Haftung – gleich aus welchem Rechtsgrund – für Schäden materieller oder immaterieller Art, die durch die Nutzung oder Nichtnutzung des Tools bzw. durch die Nutzung fehlerhafter oder unvollständiger Informationen verursacht wurden, ist ausgeschlossen, soweit nicht vorsätzliches oder grob fahrlässiges Verhalten nachgewiesen wird.</p>
+                    </div>
+                    
+                    <div>
+                        <h3 class="text-lg font-bold text-scalable-mint mb-3">6. Technische Verfügbarkeit</h3>
+                        <p>Für eine unterbrechungsfreie, fehlerfreie und sichere Verfügbarkeit des Tools kann keine Gewähr übernommen werden. Wartungsarbeiten, Weiterentwicklungen oder technische Störungen können den Zugang einschränken oder unterbrechen.</p>
+                    </div>
+                </div>
+                
+                <div class="text-center mt-8">
+                    <button onclick="exitDisclaimer()" class="bg-scalable-mint text-scalable-dark px-8 py-3 rounded-lg font-bold text-lg hover:bg-opacity-80 transition-all">
+                        Verlassen
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Copyright Notice -->
+        <div class="fixed bottom-4 right-4 text-xs text-gray-400 text-right leading-tight z-50 opacity-70">
+            Copyright<br><strong>© 2025 Sven Potthoff</strong>
+        </div>
+
+        <!-- Navigation -->
+        <div class="flex justify-between items-center mt-8 no-print">
+            <button id="prev-btn" onclick="previousPage()" class="bg-gray-700 text-white px-6 py-3 rounded-lg font-medium hover:bg-gray-600 transition-all disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                ← Zurück
+            </button>
+            
+            <div class="text-center">
+                <!-- Disclaimer Link (appears on all pages) -->
+                <div class="mt-2 no-print" id="disclaimer-link">
+                    <button onclick="showDisclaimer()" class="disclaimer-button text-gray-400 hover:text-scalable-mint transition-all text-sm underline">
+                        Haftungsausschluss<br>Hier Klicken
+                    </button>
+                </div>
+            </div>
+            
+            <button id="next-btn" onclick="nextPage()" class="bg-scalable-mint text-scalable-dark px-6 py-3 rounded-lg font-bold hover:bg-opacity-80 transition-all">
+                Weiter →
+            </button>
+        </div>
+    </div>
+
+    <script>
+        let currentPage = 1;
+        const totalPages = 11;
+        
+        // Data storage
+        const data = {};
+
+        function showPage(pageNum, direction = 'forward') {
+            const currentPageElement = document.getElementById(`page-${currentPage}`);
+            const newPageElement = document.getElementById(`page-${pageNum}`);
+            const container = document.querySelector('.container');
+            
+            // Add shake effect to container for dramatic emphasis
+            container.classList.add('container-shake');
+            setTimeout(() => container.classList.remove('container-shake'), 600);
+            
+            // Hide disclaimer page if visible
+            document.getElementById('disclaimer-page').classList.add('hidden');
+            
+            // Show/hide disclaimer link and navigation
+            document.getElementById('disclaimer-link').style.display = 'block';
+            document.getElementById('prev-btn').parentElement.style.display = 'flex';
+            
+            // Add navigation button effects
+            const activeButton = direction === 'forward' ? 
+                document.getElementById('next-btn') : 
+                document.getElementById('prev-btn');
+            
+            activeButton.classList.add('nav-button-active');
+            setTimeout(() => activeButton.classList.remove('nav-button-active'), 800);
+            
+            // Epic progress bar animation
+            animateProgressBar(pageNum, direction);
+            
+            // Start page transition animation
+            if (currentPageElement && !currentPageElement.classList.contains('hidden')) {
+                // Add transitioning class for glow effect
+                currentPageElement.classList.add('page-transitioning');
+                newPageElement.classList.add('page-transitioning');
+                
+                // Exit animation for current page
+                if (direction === 'forward') {
+                    currentPageElement.classList.add('page-exit-forward');
+                } else {
+                    currentPageElement.classList.add('page-exit-backward');
+                }
+                
+                // Show new page and start enter animation after a brief delay
+                setTimeout(() => {
+                    // Hide all pages first
+                    for (let i = 1; i <= totalPages; i++) {
+                        const pageEl = document.getElementById(`page-${i}`);
+                        pageEl.classList.add('hidden');
+                        // Clean up any animation classes
+                        pageEl.classList.remove('page-enter-forward', 'page-exit-forward', 
+                                                'page-enter-backward', 'page-exit-backward', 
+                                                'page-transitioning');
+                    }
+                    
+                    // Show and animate new page
+                    newPageElement.classList.remove('hidden');
+                    newPageElement.classList.add('page-transitioning');
+                    
+                    if (direction === 'forward') {
+                        newPageElement.classList.add('page-enter-forward');
+                    } else {
+                        newPageElement.classList.add('page-enter-backward');
+                    }
+                    
+                    // Clean up animation classes after animation completes
+                    setTimeout(() => {
+                        newPageElement.classList.remove('page-enter-forward', 'page-enter-backward', 'page-transitioning');
+                    }, 800);
+                    
+                }, 200);
+                
+            } else {
+                // First page load - no animation needed
+                for (let i = 1; i <= totalPages; i++) {
+                    document.getElementById(`page-${i}`).classList.add('hidden');
+                }
+                newPageElement.classList.remove('hidden');
+            }
+            
+            // Update navigation buttons
+            document.getElementById('prev-btn').disabled = pageNum === 1;
+            document.getElementById('next-btn').textContent = pageNum === totalPages ? 'Fertig' : 'Weiter →';
+            
+            // Update calculations when showing certain pages (with delay for animation)
+            setTimeout(() => {
+                if (pageNum === 7) calculateFinancing();
+                if (pageNum === 8) calculateAfA();
+                if (pageNum === 9) calculateSurplusBeforeTax();
+                if (pageNum === 10) calculateSurplusAfterTax();
+                if (pageNum === 11) updateSummary();
+            }, 400);
+        }
+
+        function animateProgressBar(pageNum, direction) {
+            const progressBar = document.getElementById('progress-bar');
+            const progressContainer = document.querySelector('.progress-container');
+            const progressText = document.getElementById('progress-text');
+            
+            // Calculate new progress
+            const progress = (pageNum / totalPages) * 100;
+            
+            // Add glow effect to container
+            progressContainer.classList.add('glowing');
+            
+            // Remove any existing animation classes
+            progressBar.classList.remove('forward', 'backward', 'animating');
+            
+            // Add direction-specific animation
+            if (direction === 'forward') {
+                progressBar.classList.add('forward', 'animating');
+            } else {
+                progressBar.classList.add('backward', 'animating');
+            }
+            
+            // Animate the width change with a slight delay for dramatic effect
+            setTimeout(() => {
+                progressBar.style.width = progress + '%';
+                progressText.textContent = `Seite ${pageNum} von ${totalPages}`;
+            }, 100);
+            
+            // Remove animation classes and glow after animation completes
+            setTimeout(() => {
+                progressBar.classList.remove('forward', 'backward', 'animating');
+                progressContainer.classList.remove('glowing');
+            }, 1000);
+        }
+
+        function showDisclaimer() {
+            // Hide all regular pages
+            for (let i = 1; i <= totalPages; i++) {
+                document.getElementById(`page-${i}`).classList.add('hidden');
+            }
+            
+            // Show disclaimer page with animation
+            const disclaimerPage = document.getElementById('disclaimer-page');
+            disclaimerPage.classList.remove('hidden');
+            disclaimerPage.classList.add('disclaimer-enter');
+            
+            // Hide disclaimer link and navigation
+            document.getElementById('disclaimer-link').style.display = 'none';
+            document.getElementById('prev-btn').parentElement.style.display = 'none';
+            
+            // Remove animation class after animation completes
+            setTimeout(() => {
+                disclaimerPage.classList.remove('disclaimer-enter');
+            }, 600);
+        }
+
+        function exitDisclaimer() {
+            const disclaimerPage = document.getElementById('disclaimer-page');
+            
+            // Add exit animation
+            disclaimerPage.classList.add('disclaimer-exit');
+            
+            // Wait for animation to complete, then hide and show page 1
+            setTimeout(() => {
+                disclaimerPage.classList.remove('disclaimer-exit');
+                disclaimerPage.classList.add('hidden');
+                
+                // Go back to current page (not necessarily page 1)
+                showPage(currentPage);
+            }, 500);
+        }
+
+        function nextPage() {
+            if (currentPage < totalPages) {
+                currentPage++;
+                showPage(currentPage, 'forward');
+            }
+        }
+
+        function previousPage() {
+            if (currentPage > 1) {
+                currentPage--;
+                showPage(currentPage, 'backward');
+            }
+        }
+
+        function calculateGrossRentYield() {
+            const purchasePrice = parseFloat(document.getElementById('purchase-price').value) || 0;
+            const coldRent = parseFloat(document.getElementById('cold-rent').value) || 0;
+            
+            if (purchasePrice > 0 && coldRent > 0) {
+                const grossYield = (coldRent * 12 / purchasePrice) * 100;
+                document.getElementById('gross-yield').textContent = grossYield.toFixed(2) + '%';
+                
+                const indicator = document.getElementById('yield-indicator');
+                if (grossYield >= 6) {
+                    indicator.textContent = '🟢 Ausgezeichnet';
+                    indicator.className = 'px-3 py-1 rounded-full text-sm font-medium bg-green-600 text-white';
+                } else if (grossYield >= 4) {
+                    indicator.textContent = '🟡 Okay';
+                    indicator.className = 'px-3 py-1 rounded-full text-sm font-medium bg-yellow-600 text-white';
+                } else {
+                    indicator.textContent = '🔴 Kritisch';
+                    indicator.className = 'px-3 py-1 rounded-full text-sm font-medium bg-red-600 text-white';
+                }
+            }
+        }
+
+        function updatePropertyTax() {
+            const selectedValue = document.getElementById('federal-state').value;
+            document.getElementById('property-tax').value = selectedValue;
+            calculatePurchaseCosts();
+        }
+
+        function searchFederalState() {
+            const searchInput = document.getElementById('state-search');
+            const searchResults = document.getElementById('search-results');
+            const searchTerm = searchInput.value.toLowerCase().trim();
+            
+            // Federal states data
+            const federalStates = [
+                { name: 'Baden-Württemberg', value: '3.5', display: 'Baden-Württemberg (3,5%)' },
+                { name: 'Bayern', value: '3.5', display: 'Bayern (3,5%)' },
+                { name: 'Berlin', value: '6.0', display: 'Berlin (6,0%)' },
+                { name: 'Brandenburg', value: '6.5', display: 'Brandenburg (6,5%)' },
+                { name: 'Bremen', value: '5.0', display: 'Bremen (5,0%)' },
+                { name: 'Hamburg', value: '4.5', display: 'Hamburg (4,5%)' },
+                { name: 'Hessen', value: '6.0', display: 'Hessen (6,0%)' },
+                { name: 'Mecklenburg-Vorpommern', value: '6.0', display: 'Mecklenburg-Vorpommern (6,0%)' },
+                { name: 'Niedersachsen', value: '5.0', display: 'Niedersachsen (5,0%)' },
+                { name: 'Nordrhein-Westfalen', value: '6.5', display: 'Nordrhein-Westfalen (6,5%)' },
+                { name: 'Rheinland-Pfalz', value: '5.0', display: 'Rheinland-Pfalz (5,0%)' },
+                { name: 'Saarland', value: '6.5', display: 'Saarland (6,5%)' },
+                { name: 'Sachsen', value: '3.5', display: 'Sachsen (3,5%)' },
+                { name: 'Sachsen-Anhalt', value: '5.0', display: 'Sachsen-Anhalt (5,0%)' },
+                { name: 'Schleswig-Holstein', value: '6.5', display: 'Schleswig-Holstein (6,5%)' },
+                { name: 'Thüringen', value: '6.5', display: 'Thüringen (6,5%)' }
+            ];
+            
+            if (searchTerm === '') {
+                searchResults.classList.add('hidden');
+                return;
+            }
+            
+            // Filter states based on search term
+            const filteredStates = federalStates.filter(state => 
+                state.name.toLowerCase().includes(searchTerm)
+            );
+            
+            if (filteredStates.length === 0) {
+                searchResults.innerHTML = '<div class="p-3 text-gray-400 text-center">Kein Bundesland gefunden</div>';
+                searchResults.classList.remove('hidden');
+                return;
+            }
+            
+            // Generate search results HTML
+            let resultsHTML = '';
+            filteredStates.forEach(state => {
+                resultsHTML += `
+                    <div class="p-3 hover:bg-gray-700 cursor-pointer transition-colors border-b border-gray-700 last:border-b-0" onclick="selectFederalState('${state.value}', '${state.display}', '${state.name}')">
+                        <div class="font-medium text-scalable-mint">${state.name}</div>
+                        <div class="text-sm text-gray-400">Grunderwerbsteuer: ${state.value}%</div>
+                    </div>
+                `;
+            });
+            
+            searchResults.innerHTML = resultsHTML;
+            searchResults.classList.remove('hidden');
+        }
+        
+        function selectFederalState(value, display, name) {
+            // Set the select dropdown
+            const federalStateSelect = document.getElementById('federal-state');
+            federalStateSelect.value = value;
+            
+            // Clear search input and show selected state name
+            const searchInput = document.getElementById('state-search');
+            searchInput.value = name;
+            
+            // Hide search results
+            document.getElementById('search-results').classList.add('hidden');
+            
+            // Update property tax and calculate costs
+            updatePropertyTax();
+        }
+        
+        // Hide search results when clicking outside
+        document.addEventListener('click', function(event) {
+            const searchContainer = document.getElementById('state-search').parentElement;
+            const searchResults = document.getElementById('search-results');
+            
+            if (!searchContainer.contains(event.target)) {
+                searchResults.classList.add('hidden');
+            }
+        });
+
+        function calculatePurchaseCosts() {
+            const purchasePrice = parseFloat(document.getElementById('purchase-price').value) || 0;
+            const propertyTax = parseFloat(document.getElementById('property-tax').value) || 0;
+            const brokerFee = parseFloat(document.getElementById('broker-fee').value) || 0;
+            const notaryFee = parseFloat(document.getElementById('notary-fee').value) || 0;
+            const landRegistry = parseFloat(document.getElementById('land-registry').value) || 0;
+            const otherCosts = parseFloat(document.getElementById('other-costs').value) || 0;
+            
+            const totalPercentage = propertyTax + brokerFee + notaryFee + landRegistry + otherCosts;
+            const totalCosts = (purchasePrice * totalPercentage) / 100;
+            
+            document.getElementById('total-purchase-costs').textContent = totalCosts.toLocaleString('de-DE') + ' €';
+            data.purchaseCosts = totalCosts;
+        }
+
+        function calculateNonTransferableCosts() {
+            const propertyManagement = parseFloat(document.getElementById('property-management').value) || 0;
+            const insurance = parseFloat(document.getElementById('insurance').value) || 0;
+            const reservesPerSqm = parseFloat(document.getElementById('reserves-per-sqm').value) || 0;
+            const livingSpace = parseFloat(document.getElementById('living-space').value) || 0;
+            const otherMonthly = parseFloat(document.getElementById('other-monthly').value) || 0;
+            
+            const totalReserves = reservesPerSqm * livingSpace;
+            const totalNonTransferable = propertyManagement + insurance + totalReserves + otherMonthly;
+            
+            document.getElementById('total-non-transferable').textContent = totalNonTransferable.toLocaleString('de-DE') + ' €';
+            data.nonTransferableCosts = totalNonTransferable;
+            data.reserves = totalReserves;
+        }
+
+        function calculateTotalCapitalNeed() {
+            const immediateMeasures = parseFloat(document.getElementById('immediate-measures').value) || 0;
+            const specialAssessments = parseFloat(document.getElementById('special-assessments').value) || 0;
+            const tenantChangeCosts = parseFloat(document.getElementById('tenant-change-costs').value) || 0;
+            const purchaseCosts = data.purchaseCosts || 0;
+            
+            const totalCapitalNeed = immediateMeasures + specialAssessments + tenantChangeCosts + purchaseCosts;
+            
+            document.getElementById('total-capital-need').textContent = totalCapitalNeed.toLocaleString('de-DE') + ' €';
+            data.totalCapitalNeed = totalCapitalNeed;
+            data.additionalCosts = immediateMeasures + specialAssessments + tenantChangeCosts;
+        }
+
+        function calculateFinancing() {
+            const purchasePrice = parseFloat(document.getElementById('purchase-price').value) || 0;
+            const loanPercentage = parseFloat(document.getElementById('loan-percentage').value) || 100;
+            const interestRate = parseFloat(document.getElementById('interest-rate').value) || 0;
+            const repaymentRate = parseFloat(document.getElementById('repayment-rate').value) || 0;
+            
+            const loanAmount = (purchasePrice * loanPercentage) / 100;
+            const monthlyRate = (loanAmount * (interestRate + repaymentRate)) / 100 / 12;
+            const equityNeed = data.purchaseCosts || 0;
+            
+            // Berechne die tatsächliche Laufzeit basierend auf dem Tilgungsplan
+            const actualYears = calculateActualLoanDuration(loanAmount, interestRate, repaymentRate);
+            
+            document.getElementById('monthly-rate').textContent = monthlyRate.toLocaleString('de-DE') + ' €';
+            document.getElementById('debt-free-years').textContent = actualYears + ' Jahren';
+            document.getElementById('equity-need').textContent = equityNeed.toLocaleString('de-DE') + ' €';
+            
+            data.monthlyRate = monthlyRate;
+            data.loanAmount = loanAmount;
+            data.actualLoanYears = actualYears;
+        }
+
+        function calculateActualLoanDuration(loanAmount, interestRate, repaymentRate) {
+            if (loanAmount === 0 || interestRate === 0 || repaymentRate === 0) {
+                return 0;
+            }
+            
+            const monthlyInterestRate = interestRate / 100 / 12;
+            const monthlyRepaymentRate = repaymentRate / 100 / 12;
+            const monthlyPayment = loanAmount * (monthlyInterestRate + monthlyRepaymentRate);
+            
+            let remainingDebt = loanAmount;
+            let year = 1;
+            
+            while (remainingDebt > 1 && year <= 50) {
+                for (let month = 1; month <= 12 && remainingDebt > 1; month++) {
+                    const monthlyInterest = remainingDebt * monthlyInterestRate;
+                    let monthlyRepayment = monthlyPayment - monthlyInterest;
+                    
+                    if (monthlyRepayment > remainingDebt) {
+                        monthlyRepayment = remainingDebt;
+                    }
+                    
+                    remainingDebt -= monthlyRepayment;
+                    
+                    if (remainingDebt < 1) {
+                        remainingDebt = 0;
+                        break;
+                    }
+                }
+                
+                if (remainingDebt === 0) break;
+                year++;
+            }
+            
+            return year;
+        }
+
+        function calculateAfA() {
+            const purchasePrice = parseFloat(document.getElementById('purchase-price').value) || 0;
+            const buildingShare = parseFloat(document.getElementById('building-share').value) || 80;
+            const buildingType = parseFloat(document.getElementById('building-type').value) || 2.0;
+            
+            const landShare = 100 - buildingShare;
+            const buildingValue = (purchasePrice * buildingShare) / 100;
+            const afaYearly = (buildingValue * buildingType) / 100;
+            const afaMonthly = afaYearly / 12;
+            
+            document.getElementById('land-share').textContent = landShare + '%';
+            document.getElementById('afa-yearly').textContent = afaYearly.toLocaleString('de-DE') + ' €';
+            document.getElementById('afa-monthly').textContent = afaMonthly.toLocaleString('de-DE') + ' €';
+            
+            data.afaMonthly = afaMonthly;
+        }
+
+        function calculateSurplusBeforeTax() {
+            const coldRent = parseFloat(document.getElementById('cold-rent').value) || 0;
+            const monthlyRate = data.monthlyRate || 0;
+            const reserves = data.reserves || 0;
+            const nonTransferableCosts = data.nonTransferableCosts || 0;
+            const afaMonthly = data.afaMonthly || 0;
+            
+            document.getElementById('display-cold-rent').textContent = '+ ' + coldRent.toLocaleString('de-DE') + ' €';
+            document.getElementById('display-bank-rate').textContent = '- ' + monthlyRate.toLocaleString('de-DE') + ' €';
+            document.getElementById('display-reserves').textContent = '- ' + reserves.toLocaleString('de-DE') + ' €';
+            document.getElementById('display-non-transferable').textContent = '- ' + nonTransferableCosts.toLocaleString('de-DE') + ' €';
+            document.getElementById('display-afa-amount').textContent = '+ ' + afaMonthly.toLocaleString('de-DE') + ' €';
+            
+            const surplusBeforeTax = coldRent - monthlyRate - reserves - nonTransferableCosts + afaMonthly;
+            document.getElementById('surplus-before-tax').textContent = surplusBeforeTax.toLocaleString('de-DE') + ' €';
+            
+            data.surplusBeforeTax = surplusBeforeTax;
+        }
+
+        function calculateSurplusAfterTax() {
+            const surplusBeforeTax = data.surplusBeforeTax || 0;
+            const taxRate = parseFloat(document.getElementById('tax-rate').value) || 14;
+            
+            const taxAmount = (surplusBeforeTax * taxRate) / 100;
+            const surplusAfterTax = surplusBeforeTax - taxAmount;
+            
+            document.getElementById('surplus-after-tax').textContent = surplusAfterTax.toLocaleString('de-DE') + ' €';
+            
+            const indicator = document.getElementById('surplus-indicator');
+            const surplusContainer = document.getElementById('surplus-container');
+            
+            // Remove any existing animation classes
+            surplusContainer.classList.remove('positive-result');
+            
+            if (surplusAfterTax >= 49) {
+                indicator.textContent = '🎉 Ausgezeichnet';
+                indicator.className = 'inline-block px-6 py-3 rounded-full text-lg font-bold bg-green-600 text-white';
+                // Add epic positive animation
+                surplusContainer.classList.add('positive-result');
+            } else if (surplusAfterTax >= 0) {
+                indicator.textContent = '⚠️ Okay-ish';
+                indicator.className = 'inline-block px-6 py-3 rounded-full text-lg font-bold bg-yellow-600 text-white';
+                // Add epic positive animation for any positive result
+                surplusContainer.classList.add('positive-result');
+            } else {
+                indicator.textContent = '❌ Besser Finger weg';
+                indicator.className = 'inline-block px-6 py-3 rounded-full text-lg font-bold bg-red-600 text-white';
+                // No animation for negative results
+            }
+            
+            data.surplusAfterTax = surplusAfterTax;
+        }
+
+        function calculateAmortizationSchedule() {
+            const loanAmount = data.loanAmount || 0;
+            const interestRate = parseFloat(document.getElementById('interest-rate').value) || 0;
+            const repaymentRate = parseFloat(document.getElementById('repayment-rate').value) || 0;
+            
+            if (loanAmount === 0 || interestRate === 0 || repaymentRate === 0) {
+                document.getElementById('amortization-table').innerHTML = '<tr><td colspan="5" class="text-center py-4 text-gray-400">Keine Daten verfügbar</td></tr>';
+                return;
+            }
+            
+            const monthlyInterestRate = interestRate / 100 / 12;
+            const monthlyRepaymentRate = repaymentRate / 100 / 12;
+            const monthlyPayment = loanAmount * (monthlyInterestRate + monthlyRepaymentRate);
+            
+            let remainingDebt = loanAmount;
+            let tableHTML = '';
+            let year = 1;
+            let totalInterestPaid = 0;
+            let totalRepaymentPaid = 0;
+            
+            // Berechne bis die Immobilie vollständig abbezahlt ist
+            while (remainingDebt > 1 && year <= 50) { // Maximal 50 Jahre als Sicherheit
+                let yearlyInterest = 0;
+                let yearlyRepayment = 0;
+                let startDebt = remainingDebt;
+                
+                for (let month = 1; month <= 12 && remainingDebt > 1; month++) {
+                    const monthlyInterest = remainingDebt * monthlyInterestRate;
+                    let monthlyRepayment = monthlyPayment - monthlyInterest;
+                    
+                    // Stelle sicher, dass die letzte Zahlung nicht größer als die Restschuld ist
+                    if (monthlyRepayment > remainingDebt) {
+                        monthlyRepayment = remainingDebt;
+                    }
+                    
+                    yearlyInterest += monthlyInterest;
+                    yearlyRepayment += monthlyRepayment;
+                    remainingDebt -= monthlyRepayment;
+                    
+                    if (remainingDebt < 1) {
+                        remainingDebt = 0;
+                        break;
+                    }
+                }
+                
+                totalInterestPaid += yearlyInterest;
+                totalRepaymentPaid += yearlyRepayment;
+                const yearlyAnnuity = yearlyInterest + yearlyRepayment;
+                
+                // Markiere das letzte Jahr, in dem die Immobilie abbezahlt wird
+                const isLastYear = remainingDebt === 0;
+                const rowClass = isLastYear ? 'border-b border-gray-700 bg-scalable-mint bg-opacity-10' : 'border-b border-gray-700';
+                
+                tableHTML += `
+                    <tr class="${rowClass}">
+                        <td class="py-2 px-3">${year}${isLastYear ? ' ✅' : ''}</td>
+                        <td class="text-right py-2 px-3">${Math.round(remainingDebt).toLocaleString('de-DE')} €</td>
+                        <td class="text-right py-2 px-3">${Math.round(yearlyRepayment).toLocaleString('de-DE')} €</td>
+                        <td class="text-right py-2 px-3">${Math.round(yearlyInterest).toLocaleString('de-DE')} €</td>
+                        <td class="text-right py-2 px-3">${Math.round(yearlyAnnuity).toLocaleString('de-DE')} €</td>
+                    </tr>
+                `;
+                
+                year++;
+                
+                if (remainingDebt === 0) break;
+            }
+            
+            // Füge eine Zusammenfassungszeile hinzu
+            tableHTML += `
+                <tr class="border-t-2 border-scalable-mint bg-gray-700">
+                    <td class="py-3 px-3 font-bold">Gesamt</td>
+                    <td class="text-right py-3 px-3 font-bold">0 €</td>
+                    <td class="text-right py-3 px-3 font-bold text-scalable-mint">${Math.round(totalRepaymentPaid).toLocaleString('de-DE')} €</td>
+                    <td class="text-right py-3 px-3 font-bold text-red-400">${Math.round(totalInterestPaid).toLocaleString('de-DE')} €</td>
+                    <td class="text-right py-3 px-3 font-bold">${Math.round(totalInterestPaid + totalRepaymentPaid).toLocaleString('de-DE')} €</td>
+                </tr>
+            `;
+            
+            document.getElementById('amortization-table').innerHTML = tableHTML;
+            
+            // Speichere die tatsächliche Laufzeit
+            const actualYears = year - 1;
+            data.actualLoanYears = actualYears;
+        }
+
+        function goToPage1() {
+            const direction = currentPage > 1 ? 'backward' : 'forward';
+            currentPage = 1;
+            showPage(currentPage, direction);
+        }
+
+        function updateSummary() {
+            // Set current date
+            document.getElementById('current-date').textContent = new Date().toLocaleDateString('de-DE');
+            
+            // Update summary fields
+            document.getElementById('summary-address').textContent = 'Adresse: ' + (document.getElementById('address').value || '-');
+            document.getElementById('summary-space').textContent = 'Wohnfläche: ' + (document.getElementById('living-space').value || '-') + ' m²';
+            document.getElementById('summary-date').textContent = 'Kaufdatum: ' + (document.getElementById('purchase-date').value || '-');
+            
+            const purchasePrice = parseFloat(document.getElementById('purchase-price').value) || 0;
+            document.getElementById('summary-price').textContent = 'Kaufpreis: ' + purchasePrice.toLocaleString('de-DE') + ' €';
+            document.getElementById('summary-loan').textContent = 'Darlehen: ' + (data.loanAmount || 0).toLocaleString('de-DE') + ' €';
+            document.getElementById('summary-rate').textContent = 'Monatliche Rate: ' + (data.monthlyRate || 0).toLocaleString('de-DE') + ' €';
+            
+            document.getElementById('summary-purchase-costs').textContent = 'Kaufnebenkosten: ' + (data.purchaseCosts || 0).toLocaleString('de-DE') + ' €';
+            document.getElementById('summary-additional-costs').textContent = 'Zusatzkosten: ' + (data.additionalCosts || 0).toLocaleString('de-DE') + ' €';
+            
+            const grossYield = document.getElementById('gross-yield').textContent;
+            document.getElementById('summary-gross-yield').textContent = 'Bruttomietrendite: ' + grossYield;
+            document.getElementById('summary-surplus-before').textContent = 'Überschuss vor Steuern: ' + (data.surplusBeforeTax || 0).toLocaleString('de-DE') + ' €';
+            document.getElementById('summary-surplus-after').textContent = 'Überschuss nach Steuern: ' + (data.surplusAfterTax || 0).toLocaleString('de-DE') + ' €';
+            
+            document.getElementById('summary-afa').textContent = 'AfA monatlich: ' + (data.afaMonthly || 0).toLocaleString('de-DE') + ' €';
+            
+            const ratingElement = document.getElementById('surplus-indicator');
+            if (ratingElement) {
+                document.getElementById('summary-rating').innerHTML = 'Bewertung: ' + ratingElement.textContent;
+            }
+            
+            // Calculate amortization schedule first to get actual years
+            calculateAmortizationSchedule();
+            
+            // Update payoff date display
+            const purchaseDate = document.getElementById('purchase-date').value;
+            const actualYears = data.actualLoanYears || 0;
+            
+            if (purchaseDate && actualYears > 0) {
+                const purchaseDateObj = new Date(purchaseDate);
+                const payoffDate = new Date(purchaseDateObj.getFullYear() + actualYears, purchaseDateObj.getMonth(), purchaseDateObj.getDate());
+                
+                document.getElementById('payoff-date').textContent = payoffDate.toLocaleDateString('de-DE');
+                document.getElementById('payoff-years').textContent = `Nach ${actualYears} Jahren`;
+            } else {
+                document.getElementById('payoff-date').textContent = '-';
+                document.getElementById('payoff-years').textContent = 'Nach - Jahren';
+            }
+        }
+
+        // Initialize
+        function setTodaysDate() {
+            const today = new Date();
+            const formattedDate = today.getFullYear() + '-' + 
+                String(today.getMonth() + 1).padStart(2, '0') + '-' + 
+                String(today.getDate()).padStart(2, '0');
+            document.getElementById('purchase-date').value = formattedDate;
+        }
+        
+        function printAllPages() {
+            // Store current page
+            const originalPage = currentPage;
+            
+            // Show all pages for printing
+            for (let i = 1; i <= totalPages; i++) {
+                document.getElementById(`page-${i}`).classList.remove('hidden');
+            }
+            
+            // Hide navigation and disclaimer link for printing
+            const navigation = document.getElementById('prev-btn').parentElement;
+            const disclaimerLink = document.getElementById('disclaimer-link');
+            navigation.style.display = 'none';
+            disclaimerLink.style.display = 'none';
+            
+            // Add print-specific styles
+            const printStyle = document.createElement('style');
+            printStyle.id = 'print-all-style';
+            printStyle.innerHTML = `
+                @media print {
+                    .page { 
+                        page-break-after: always; 
+                        display: block !important;
+                        margin-bottom: 2rem;
+                    }
+                    .page:last-child { 
+                        page-break-after: auto; 
+                    }
+                    body { 
+                        background: white !important; 
+                        color: black !important; 
+                    }
+                    .bg-gray-800, .bg-gray-700 { 
+                        background: white !important; 
+                        border: 1px solid #ccc !important; 
+                    }
+                    .text-scalable-mint { 
+                        color: #000 !important; 
+                        font-weight: bold !important; 
+                    }
+                    .text-white { 
+                        color: #000 !important; 
+                    }
+                    .progress-container {
+                        display: none !important;
+                    }
+                }
+            `;
+            document.head.appendChild(printStyle);
+            
+            // Print
+            window.print();
+            
+            // Restore original state after printing
+            setTimeout(() => {
+                // Remove print styles
+                const printStyleElement = document.getElementById('print-all-style');
+                if (printStyleElement) {
+                    printStyleElement.remove();
+                }
+                
+                // Hide all pages except current
+                for (let i = 1; i <= totalPages; i++) {
+                    if (i !== originalPage) {
+                        document.getElementById(`page-${i}`).classList.add('hidden');
+                    }
+                }
+                
+                // Show navigation and disclaimer link again
+                navigation.style.display = 'flex';
+                disclaimerLink.style.display = 'block';
+            }, 1000);
+        }
+
+        function resetTool() {
+            if (confirm('Möchten Sie wirklich alle Eingaben zurücksetzen? Diese Aktion kann nicht rückgängig gemacht werden.')) {
+                // Reset all form fields
+                const inputs = document.querySelectorAll('input, select');
+                inputs.forEach(input => {
+                    if (input.type === 'number' || input.type === 'text') {
+                        input.value = '';
+                    } else if (input.type === 'date') {
+                        // Reset to today's date
+                        const today = new Date();
+                        const formattedDate = today.getFullYear() + '-' + 
+                            String(today.getMonth() + 1).padStart(2, '0') + '-' + 
+                            String(today.getDate()).padStart(2, '0');
+                        input.value = formattedDate;
+                    } else if (input.tagName === 'SELECT') {
+                        input.selectedIndex = 0;
+                    }
+                });
+                
+                // Reset specific default values
+                document.getElementById('broker-fee').value = '3.57';
+                document.getElementById('notary-fee').value = '1.5';
+                document.getElementById('land-registry').value = '0.5';
+                document.getElementById('other-costs').value = '0';
+                document.getElementById('loan-percentage').value = '100';
+                document.getElementById('tax-rate').value = '14';
+                document.getElementById('building-share').value = '80';
+                document.getElementById('other-monthly').value = '0';
+                document.getElementById('immediate-measures').value = '0';
+                document.getElementById('special-assessments').value = '0';
+                document.getElementById('tenant-change-costs').value = '0';
+                
+                // Clear data object completely
+                for (let key in data) {
+                    delete data[key];
+                }
+                
+                // Reset all calculated displays
+                document.getElementById('gross-yield').textContent = '0.00%';
+                document.getElementById('yield-indicator').textContent = 'Berechnung läuft...';
+                document.getElementById('yield-indicator').className = 'px-3 py-1 rounded-full text-sm font-medium';
+                document.getElementById('total-purchase-costs').textContent = '0 €';
+                document.getElementById('total-non-transferable').textContent = '0 €';
+                document.getElementById('total-capital-need').textContent = '0 €';
+                document.getElementById('monthly-rate').textContent = '0 €';
+                document.getElementById('debt-free-years').textContent = '0 Jahren';
+                document.getElementById('equity-need').textContent = '0 €';
+                document.getElementById('land-share').textContent = '20%';
+                document.getElementById('afa-yearly').textContent = '0 €';
+                document.getElementById('afa-monthly').textContent = '0 €';
+                document.getElementById('surplus-before-tax').textContent = '0 €';
+                document.getElementById('surplus-after-tax').textContent = '0 €';
+                document.getElementById('surplus-indicator').textContent = 'Berechnung läuft...';
+                document.getElementById('surplus-indicator').className = 'inline-block px-6 py-3 rounded-full text-lg font-bold';
+                
+                // Reset page 9 displays
+                document.getElementById('display-cold-rent').textContent = '+ 0 €';
+                document.getElementById('display-bank-rate').textContent = '- 0 €';
+                document.getElementById('display-reserves').textContent = '- 0 €';
+                document.getElementById('display-non-transferable').textContent = '- 0 €';
+                document.getElementById('display-afa-amount').textContent = '+ 0 €';
+                
+                // Reset summary displays
+                document.getElementById('summary-address').textContent = 'Adresse: -';
+                document.getElementById('summary-space').textContent = 'Wohnfläche: - m²';
+                document.getElementById('summary-date').textContent = 'Kaufdatum: -';
+                document.getElementById('summary-price').textContent = 'Kaufpreis: - €';
+                document.getElementById('summary-loan').textContent = 'Darlehen: - €';
+                document.getElementById('summary-rate').textContent = 'Monatliche Rate: - €';
+                document.getElementById('summary-purchase-costs').textContent = 'Kaufnebenkosten: - €';
+                document.getElementById('summary-additional-costs').textContent = 'Zusatzkosten: - €';
+                document.getElementById('summary-gross-yield').textContent = 'Bruttomietrendite: -%';
+                document.getElementById('summary-surplus-before').textContent = 'Überschuss vor Steuern: - €';
+                document.getElementById('summary-surplus-after').textContent = 'Überschuss nach Steuern: - €';
+                document.getElementById('summary-afa').textContent = 'AfA monatlich: - €';
+                document.getElementById('summary-rating').textContent = 'Bewertung: -';
+                document.getElementById('payoff-date').textContent = '-';
+                document.getElementById('payoff-years').textContent = 'Nach - Jahren';
+                
+                // Clear amortization table
+                document.getElementById('amortization-table').innerHTML = '<tr><td colspan="5" class="text-center py-4 text-gray-400">Keine Daten verfügbar</td></tr>';
+                
+                // Remove any animation classes
+                const surplusContainer = document.getElementById('surplus-container');
+                if (surplusContainer) {
+                    surplusContainer.classList.remove('positive-result');
+                }
+                
+                // Reset property tax field
+                document.getElementById('property-tax').value = '';
+                
+                // Go back to page 1
+                currentPage = 1;
+                showPage(1);
+                
+                // Show success message
+                setTimeout(() => {
+                    alert('✅ Tool wurde erfolgreich zurückgesetzt!');
+                }, 100);
+            }
+        }
+        
+        // Mouse interaction with particles - Ultra Fast Repel System
+        let mouseX = 0;
+        let mouseY = 0;
+        let isMouseTracking = false;
+        
+        // Start mouse tracking
+        function startMouseTracking() {
+            if (isMouseTracking) return;
+            isMouseTracking = true;
+            
+            function updateParticles() {
+                if (!isMouseTracking) return;
+                
+                const particles = document.querySelectorAll('.particle');
+                
+                particles.forEach(particle => {
+                    const rect = particle.getBoundingClientRect();
+                    const particleX = rect.left + rect.width / 2;
+                    const particleY = rect.top + rect.height / 2;
+                    
+                    // Calculate distance from mouse to particle
+                    const distance = Math.sqrt(
+                        Math.pow(mouseX - particleX, 2) + Math.pow(mouseY - particleY, 2)
+                    );
+                    
+                    // Repel radius - particles start moving away when mouse gets close
+                    const repelRadius = 200;
+                    const immediateRadius = 80; // Very close proximity for ultra-fast reaction
+                    
+                    if (distance < repelRadius && distance > 1) {
+                        // Calculate repel force (exponentially stronger when very close)
+                        let force = (repelRadius - distance) / repelRadius;
+                        
+                        const angle = Math.atan2(particleY - mouseY, particleX - mouseX);
+                        
+                        // Apply ultra-strong repel movement with distance-based scaling
+                        let repelDistance = force * 150; // Increased base repel distance
+                        
+                        // Extra boost for very close particles
+                        if (distance < immediateRadius) {
+                            repelDistance *= 3; // Massive boost when very close
+                            force = Math.pow(force, 0.3); // Exponential increase for close proximity
+                        }
+                        
+                        // Apply the transformation
+                        const translateX = Math.cos(angle) * repelDistance;
+                        const translateY = Math.sin(angle) * repelDistance;
+                        
+                        particle.style.transform = `translate(${translateX}px, ${translateY}px)`;
+                        
+                        // Add intense visual feedback
+                        particle.style.opacity = Math.min(1, 0.6 + force * 0.6);
+                        particle.style.filter = `blur(${Math.max(0, 0.5 - force * 0.5)}px) drop-shadow(0 0 ${8 + force * 25}px currentColor)`;
+                        
+                        // Add repelling class for additional styling
+                        particle.classList.add('repelling');
+                        
+                    } else {
+                        // Mouse is far - reset particle to original state
+                        particle.style.transform = '';
+                        particle.style.opacity = '';
+                        particle.style.filter = '';
+                        particle.classList.remove('repelling');
+                    }
+                });
+                
+                requestAnimationFrame(updateParticles);
+            }
+            
+            updateParticles();
+        }
+        
+        document.addEventListener('mousemove', function(e) {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+            
+            if (!isMouseTracking) {
+                startMouseTracking();
+            }
+        });
+        
+        // Add click interaction - particles explode away from click
+        document.addEventListener('click', function(e) {
+            const clickX = e.clientX;
+            const clickY = e.clientY;
+            const particles = document.querySelectorAll('.particle');
+            
+            particles.forEach(particle => {
+                const rect = particle.getBoundingClientRect();
+                const particleX = rect.left + rect.width / 2;
+                const particleY = rect.top + rect.height / 2;
+                
+                const distance = Math.sqrt(
+                    Math.pow(clickX - particleX, 2) + Math.pow(clickY - particleY, 2)
+                );
+                
+                if (distance < 200) {
+                    const angle = Math.atan2(particleY - clickY, particleX - clickX);
+                    const force = (200 - distance) / 200;
+                    const explosionDistance = force * 100;
+                    
+                    // Create explosion effect
+                    particle.style.transition = 'all 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94)';
+                    particle.style.transform = `translate(${Math.cos(angle) * explosionDistance}px, ${Math.sin(angle) * explosionDistance}px) scale(0.3)`;
+                    particle.style.opacity = '0.2';
+                    
+                    // Reset after explosion
+                    setTimeout(() => {
+                        particle.style.transition = 'all 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94)';
+                        particle.style.transform = '';
+                        particle.style.opacity = '';
+                    }, 600);
+                }
+            });
+        });
+        
+        // Set today's date when page loads
+        setTodaysDate();
+        showPage(1);
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'969fff267101cb27',t:'MTc1NDMzMDg3MC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
